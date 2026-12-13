@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Science &amp; AI 2026 · A(rl)I-math</title>
+<meta name="description" content="An original course from A(rl)I-math: from Python and SQL to LLMs, agents and evals.">
+<style>
+  :root{
+    --bg:#0f1517; --panel:rgba(255,255,255,.045); --line:rgba(232,240,238,.14);
+    --chalk:#e8f0ee; --dim:#9fb0ad; --teal:#5fd3c6; --amber:#f2b45c; --rose:#ee8a9a;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 15% -10%,rgba(95,211,198,.10),transparent 60%),
+      radial-gradient(900px 500px at 100% 10%,rgba(242,180,92,.07),transparent 60%),var(--bg);
+    color:var(--chalk);font:16px/1.6 var(--sans)}
+  a{color:var(--teal)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  .brand{font:600 15px/1 var(--mono);letter-spacing:.04em;color:var(--dim)}
+  .brand b{color:var(--teal);font-weight:600}
+  h1{font:400 clamp(38px,6vw,64px)/1.05 var(--serif);margin:18px 0 14px;letter-spacing:-.01em}
+  h1 .br{color:var(--amber)}
+  .tagline{font-size:19px;color:var(--dim);max-width:640px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--dim);background:var(--panel)}
+  nav.parts{display:flex;flex-wrap:wrap;gap:8px;padding:22px 0;position:sticky;top:0;z-index:2;
+    background:linear-gradient(var(--bg) 75%,transparent)}
+  nav.parts a{text-decoration:none;color:var(--chalk);font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line)}
+  nav.parts a:hover{border-color:var(--teal)}
+  @media (max-width:640px){nav.parts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.parts a{white-space:nowrap}header{padding-top:48px}}
+  section.part{padding:30px 0 10px;scroll-margin-top:70px}
+  .part-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+  .part-id{font:400 44px/1 var(--serif);color:var(--amber)}
+  .part-head h2{font:400 26px/1.2 var(--serif);margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;
+    backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:10px}
+  .card:hover{border-color:rgba(95,211,198,.45)}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .num{font:600 13px/1 var(--mono);color:var(--teal)}
+  .status{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .status.live{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+  .card h3{font:400 22px/1.25 var(--serif);margin:0}
+  .new{margin:0;color:var(--chalk)}
+  .new::before{content:"New by 2026 · ";color:var(--amber);font-size:13px;font-weight:600}
+  details{border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;color:var(--dim);font-size:14px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+ ";color:var(--teal)}
+  details[open] summary::before{content:"− "}
+  dl{margin:10px 0 0;display:grid;gap:8px}
+  dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  dd{margin:0}
+  .open-ch{font-size:14px;margin-top:auto}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:28px 0 60px;color:var(--dim);font-size:14px}
+  .err{color:var(--rose)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">A<b>(rl)</b>I-math · original course</div>
+    <h1>Data Science <span class="br">&amp;</span> AI <span class="br">(</span>2026<span class="br">)</span></h1>
+    <p class="tagline" id="tagline"></p>
+    <div class="meta" id="meta"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="parts" id="nav" aria-label="Course parts"></nav>
+  <main id="course"></main>
+  <footer>
+    A living course: it changes whenever there is something better to teach.
+    Code and plan on <a href="https://github.com/ArlBru/data-science-2026">GitHub</a> · @arliworld
+  </footer>
+</div>
+
+<script>
+const REPO = "https://github.com/ArlBru/data-science-2026/tree/main/chapters/";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function card(ch){
+  const folder = String(ch.n).padStart(2,"0") + "-" + ch.slug;
+  const label = ch.n === 15 ? "Capstone" : "Chapter " + ch.n;
+  const live = ch.status === "live";
+  return `<article class="card" id="ch${ch.n}">
+    <div class="top"><span class="num">${label}</span>
+      <span class="status${live ? " live" : ""}">${live ? "Live" : "Planned"}</span></div>
+    <h3>${esc(ch.title)}</h3>
+    <p class="new">${esc(ch.new)}</p>
+    <details><summary>What's inside</summary><dl>
+      <dt>Still holds</dt><dd>${esc(ch.holds)}</dd>
+      <dt>Project</dt><dd>${esc(ch.project)}</dd>
+      <dt>Interview prep</dt><dd>${esc(ch.interview)}</dd>
+    </dl></details>
+    <a class="open-ch" href="${REPO}${folder}">Open chapter folder →</a>
+  </article>`;
+}
+
+fetch("course.json").then(r => r.json()).then(c => {
+  document.getElementById("tagline").textContent = c.tagline;
+  const live = c.chapters.filter(ch => ch.status === "live").length;
+  document.getElementById("meta").innerHTML =
+    `<span class="pill">14 chapters + capstone</span><span class="pill">4 parts</span>` +
+    `<span class="pill">${live} live · ${c.chapters.length - live} planned</span>` +
+    `<span class="pill">Python 3.14 · uv · pandas 3 · Polars · DuckDB · PyTorch</span>`;
+  const byN = Object.fromEntries(c.chapters.map(ch => [ch.n, ch]));
+  document.getElementById("nav").innerHTML = c.parts.map(p =>
+    `<a href="#part-${p.id}">${p.id} · ${esc(p.name)}</a>`).join("");
+  document.getElementById("course").innerHTML = c.parts.map(p => `
+    <section class="part" id="part-${p.id}">
+      <div class="part-head"><span class="part-id">${p.id}</span><h2>${esc(p.name)}</h2></div>
+      <div class="grid">${p.chapters.map(n => card(byN[n])).join("")}</div>
+    </section>`).join("");
+}).catch(() => {
+  document.getElementById("course").innerHTML =
+    '<p class="err">Could not load the course plan (course.json). Open the site through a web server, not as a local file.</p>';
+});
+</script>
+</body>
+</html>
