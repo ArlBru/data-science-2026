@@ -8,7 +8,7 @@
     {"id": "D", "name": "Production and capstone", "chapters": [14, 15]}
   ],
   "chapters": [
-    {"n": 1, "slug": "python-git-tooling", "title": "Python, Git and tooling",
+    {"n": 1, "slug": "python-git-tooling", "title": "Python, Git and tooling", "status": "live",
      "holds": "Data structures, debugging, Git, the command line, calling APIs",
      "new": "uv projects and lockfiles, ruff, pre-commit; working with a coding agent and reviewing its output",
      "project": "The course's own uv template repo, plus a small CLI that pulls a public open-data API",
