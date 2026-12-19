@@ -10,10 +10,17 @@ dependencies = [
     "polars>=2.0",
     "duckdb>=2.0",
     "pyarrow>=18",
+    "httpx>=0.28",
 ]
+
+[project.scripts]
+floodwatch = "floodwatch.cli:main"
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.4.0",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
     "pytest>=8.3",
     "ruff>=0.9",
 ]
@@ -23,7 +30,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ds26"]
+# shared helpers, plus each chapter's own package (chapter folders are not importable names)
+packages = ["src/ds26", "chapters/01-python-git-tooling/src/floodwatch"]
 
 [tool.ruff]
 line-length = 100
@@ -35,3 +43,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "NPY", "PD"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "chapters"]
 addopts = "-q"
+
+[tool.ruff.lint.isort]
+known-first-party = ["ds26", "floodwatch"]

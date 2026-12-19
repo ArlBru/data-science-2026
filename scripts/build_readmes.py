@@ -16,7 +16,7 @@ def plan_block(ch: dict) -> str:
     return f"""{START}
 # Chapter {ch["n"]} — {ch["title"]}
 
-**Status:** planned
+**Status:** {ch.get("status", "planned")}
 
 | | |
 | --- | --- |

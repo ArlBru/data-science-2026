@@ -31,6 +31,7 @@ git clone https://github.com/ArlBru/data-science-2026.git
 cd data-science-2026
 uv sync            # creates .venv with Python and every dependency, pinned by uv.lock
 uv run pytest      # checks your setup: every test should pass
+uvx prek install   # optional: Git hooks run ruff and check uv.lock before each commit
 ```
 
 ## Repo layout
