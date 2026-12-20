@@ -3,9 +3,9 @@
 Format: 10 slides, 4:5 portrait, 2k. Style: the locked identity from the Visual Identity
 Bible (direction still to be chosen in the Identity Sprint, so the directions below are
 style-neutral). Motif on every slide: Arli Bru (hero on slide 1, small cameo elsewhere),
-and the (rl) bracket device framing the two equations (slides 6 and 7).
+and the (rl) bracket device framing the three equations (slides 6, 7 and 8).
 
-**Flag for exact notation:** slides 6 and 7. Both equations must match the lesson
+**Flag for exact notation:** slides 6, 7 and 8. Every equation must match the lesson
 character for character (README section 3). If the model garbles them, use a typeset overlay.
 
 | # | On-slide text | Words | Visual direction |
@@ -16,15 +16,18 @@ character for character (README section 3). If the model garbles them, use a typ
 | 4 | **ruff: lint and format, settled before the argument starts.** | 9 | A referee's whistle (or a gavel) over two crossed code snippets, one messy and one tidy. Small badges: "lint", "format", "notebooks too". |
 | 5 | **Hooks run your checks before every commit.** | 7 | Flow diagram, left to right: `git commit` → `ruff check` → `ruff format` → `uv lock --check` → ✓ commit. A red ✗ branch drops off under `ruff check` back to "fix it". |
 | 6 | **Every API call: timeout, retry, back off.** | 7 | Equation hero inside the (rl) bracket: $w_k = 0.5 \cdot 2^k$ s, $k = 0, 1, 2$. Underneath, a timeline with three growing gaps labelled 0.5 s, 1 s, 2 s between four attempt dots (last one green). |
-| 7 | **Trend = least-squares slope, not last minus first.** | 8 | Equation hero inside the (rl) bracket: $b = \dfrac{\sum_i (t_i - \bar t)(y_i - \bar y)}{\sum_i (t_i - \bar t)^2}$. Behind it, a scatter of river-level dots with a fitted falling line; a dashed line joining only the first and last dots points the wrong way. |
-| 8 | **Tests swap the network for a fake transport.** | 8 | Diagram: the code box plugs into a socket. One plug goes to a cloud ("real API"), the other to a small box labelled "MockTransport". A switch is flipped to the mock. A green "30 passed" badge. |
+| 7 | **Lose money on every policy. Still profit.** | 7 | Equation hero inside the (rl) bracket: $m = (1 - CR) + f \cdot y$. Two engines drawn as gears: a small red one labelled "underwriting −2%" and a bigger teal one labelled "float +5.2%", driving a shaft labelled "+3.2%". |
+| 8 | **The float sets your break-even combined ratio.** | 7 | Equation hero inside the (rl) bracket: $CR^{*} = 1 + f \cdot y$. A gauge from 90% to 115%: a needle at 102% sits in a green zone that now reaches 105.2%. Small labels: "short tail: small f", "long tail: big f". |
 | 9 | **An agent wrote it? You review it. Tests first.** | 9 | Arli with a magnifying glass over a diff. A three-line checklist beside her: "tests changed?", "errors swallowed?", "more than asked?". |
 | 10 | **What's the one tool you'd never give up? @arliworld** | 9 | Arli faces the viewer, arms open, as an invitation. Question large, handle clear at the bottom. Motif present. |
 
 Every slide from 2 to 9 has at most 12 words of on-slide text (counts above exclude code
-labels inside diagrams). Numbers on slides 3, 6 and 8 match the repo on 19 December 2026:
-httpx 0.29.0 in `uv.lock`, backoff 0.5 s / 1 s / 2 s, 30 tests.
+labels and numbers inside diagrams). Numbers match the repo on 20 December 2026: httpx 0.29.0
+in `uv.lock` (slide 3), backoff 0.5 s / 1 s / 2 s (slide 6), and the `floatcheck --demo` book
+(slides 7–8: CR 102 %, float 1.5×, synthetic yield 3.47 %, so +5.2 %, +3.2 % and a 105.2 %
+break-even). The yield is synthetic demo data: don't present it as a market rate.
 
 **Caption draft (not on a slide):** The most underrated skill in data science is a setup you
 never think about. Here is mine for 2026: uv, ruff, Git hooks, polite API calls, and tests
-that never touch the network. Full chapter, with a project you can run, at the link in bio.
+that never touch the network. Then we use it to answer an insurance question: how can a
+business lose money on every policy and still make a profit? Full chapter at the link in bio.

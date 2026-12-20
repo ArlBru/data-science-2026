@@ -11,9 +11,10 @@ Element), narration in Arli's cloned voice. Taken from the lesson's opening idea
 | 3 | 20–30 s | "Two files matter. pyproject dot toml says what you want. uv dot lock says exactly what you got. Commit both, and 'works on my machine' becomes 'works on every machine'." | Split screen: `httpx>=0.28` (intent) vs `httpx==0.29.0` (fact). Text: **intent vs fact** |
 | 4 | 30–40 s | "Then ruff: lint and format in one go, so the style argument is over before it starts. And a Git hook runs it before every single commit." | Flow: `git commit` → `ruff check` → `ruff format` → ✓. Arli blows a referee's whistle. |
 | 5 | 40–50 s | "When your code calls an API, be polite. Set a timeout. Retry only what might be temporary, and wait longer each time: half a second, one, two." | Timeline with growing gaps, then the equation in the (rl) bracket: $w_k = 0.5 \cdot 2^k$ s |
-| 6 | 50–60 s | "And test it without the internet: swap the network for a fake that fails on purpose, and check your code copes." | A plug switching from a cloud to a box labelled "MockTransport". Badge: **30 passed** |
+| 6 | 50–60 s | "Then we point it at a real question. An insurer can lose money on every policy and still profit, because it invests the premiums before paying claims. Live Treasury rates tell you by how much." | Two gears: "underwriting −2%" and "float +5.2%" driving "+3.2%". Then the equation in the (rl) bracket: $m = (1 - CR) + f \cdot y$ |
 | 7 | 60–70 s | "Last thing. If an AI agent wrote the code, you're the reviewer. Read the tests first. What's the one tool you'd never give up? Tell me below." | Arli with a magnifying glass over a diff, then to camera. End card: **@arliworld** · Chapter 1 link in bio |
 
-**Checks before generation:** the equation in block 5 must read exactly
-$w_k = 0.5 \cdot 2^k$ s (as in the lesson). "httpx==0.29.0" and "30 passed" match the repo
-on 19 December 2026.
+**Checks before generation:** the equations in blocks 5 and 6 must read exactly
+$w_k = 0.5 \cdot 2^k$ s and $m = (1 - CR) + f \cdot y$ (as in the lesson). "httpx==0.29.0"
+matches `uv.lock`; the −2% / +5.2% / +3.2% figures are the `floatcheck --demo` book, built on a
+synthetic yield, so don't call it today's market rate.

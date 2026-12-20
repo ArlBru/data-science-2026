@@ -23,16 +23,16 @@
 | --- | --- |
 | `README.md` | This lesson, with exercises and solutions |
 | `notebook.ipynb` | The project, worked end to end (runs offline) |
-| `src/floodwatch/` | The project code: a CLI that summarises river levels from a public API |
-| `tests/test_floodwatch.py` | 30 tests, none of which touch the network |
+| `src/floatcheck/` | The project code: a CLI that prices an insurer's float with live US Treasury rates |
+| `tests/test_floatcheck.py` | 37 tests, none of which touch the network |
 | `carousel_brief.md`, `reel.md` | A(rl)I-math content briefs |
 | `interview.md` | Interview questions this chapter prepares you for |
 
 ```bash
 uv sync                                   # once, from the repo root
 uv run pytest chapters/01-python-git-tooling
-uv run floodwatch --demo                  # the synthetic station, offline
-uv run floodwatch 1491TH --hours 24       # a real station, needs internet
+uv run floatcheck --demo                  # synthetic rates, offline
+uv run floatcheck --float-ratio 2.5       # live US Treasury rates, needs internet
 uv run --with jupyter jupyter lab chapters/01-python-git-tooling/notebook.ipynb
 ```
 
@@ -53,19 +53,19 @@ Python gives you four containers you will use every day. Choose by the operation
 | ask "have I seen this?" | `set` | membership is O(1) on average |
 | return a fixed bundle of values | `tuple` or a `@dataclass(frozen=True)` | immutable, hashable, self-documenting |
 
-A tiny example of why it matters. Checking 10,000 station ids against a list of 10,000 known ids is about 10⁸ comparisons in the worst case; against a set it is about 10⁴ hash lookups. Same answer, very different afternoon.
+A tiny example of why it matters. Checking 10,000 policy numbers against a list of 10,000 known claims is about 10⁸ comparisons in the worst case; against a set it is about 10⁴ hash lookups. Same answer, very different afternoon.
 
-In the project, a reading is a frozen dataclass, not a dict:
+In the project, a monthly interest rate is a frozen dataclass, not a dict:
 
 ```python
 @dataclass(frozen=True)
-class Reading:
-    when: datetime
-    value: float
-    measure: str
+class RatePoint:
+    month: date
+    security: str
+    rate_pct: float
 ```
 
-A typo like `r.vaule` fails loudly at once, while `row["vaule"]` fails only when that line runs, and `row.get("vaule")` never fails at all. It just quietly hands you `None`.
+A typo like `p.rate_pc` fails loudly at once, while `row["rate_pc"]` fails only when that line runs, and `row.get("rate_pc")` never fails at all. It just quietly hands you `None`.
 
 ### Debugging: read from the bottom, reproduce small
 
@@ -81,7 +81,7 @@ The model has not changed: a **working tree** (your files), a **staging area** (
 ```bash
 git switch -c chapter-01-python-git-tooling   # new branch
 git add -p                                    # stage hunk by hunk: read what you commit
-git commit -m "Add least-squares trend to floodwatch"
+git commit -m "Add quota-share reinsurance to floatcheck"
 git push -u origin chapter-01-python-git-tooling
 # open a pull request, let CI run, get a review, then merge
 ```
@@ -90,7 +90,7 @@ git push -u origin chapter-01-python-git-tooling
 
 ### The command line
 
-You need perhaps fifteen commands, not a hundred: `cd`, `ls`, `pwd`, `mkdir`, `mv`, `cp`, `rm`, `cat`, `head`, `less`, `grep`, `find`, `|` (pipe), `>` (redirect) and `$?` (the exit code of the last command). Exit codes matter more than people think: `0` means success, anything else means failure, and every CI system on earth decides pass or fail from them. That is why `floodwatch` returns `0`, `1` or `2` on purpose.
+You need perhaps fifteen commands, not a hundred: `cd`, `ls`, `pwd`, `mkdir`, `mv`, `cp`, `rm`, `cat`, `head`, `less`, `grep`, `find`, `|` (pipe), `>` (redirect) and `$?` (the exit code of the last command). Exit codes matter more than people think: `0` means success, anything else means failure, and every CI system on earth decides pass or fail from them. That is why `floatcheck` returns `0`, `1` or `2` on purpose.
 
 ### Calling APIs
 
@@ -170,47 +170,97 @@ By 2026, a lot of first drafts of code are written by an AI coding agent. That d
 5. **Is it more than you asked for?** Agents love to "improve" unrelated files. Small diffs are reviewable; big ones get rubber-stamped.
 6. **Would you be happy to explain it in an interview?** If you can't explain it, you can't own it.
 
-The notebook (section 9) has a real example. An agent-style "simpler" trend function reads fine, passes a casual glance, and gives the wrong answer on the order the API actually sends data in.
+The notebook (section 10) has a real example. An agent-style "simpler" margin function reads fine and is correct algebra, but it turns a 3 % operating margin into 519 % because the API sends rates in percent, not as fractions.
 
 ---
 
-## 3. The project: `floodwatch`
+## 3. The project: `floatcheck`, or how an insurer makes money twice
 
-The Environment Agency publishes near-real-time river levels for England through an open API: no key, Open Government Licence. `floodwatch` asks it one question: **is this river above normal, and is it going up or down?**
+An insurer has two engines.
+
+1. **Underwriting.** Collect premium, pay claims and expenses. What's left is the underwriting margin.
+2. **Investing.** Premium arrives today; claims are paid months or years later. In between, that money (the **float**) sits on the balance sheet and earns interest.
+
+The US Treasury publishes the average interest rate on its securities, month by month, through the open **Fiscal Data API**: no key, no sign-up. `floatcheck` pulls that rate, treats it as the yield on the float, and answers one question: **how bad can underwriting get before the whole business loses money?**
 
 ```
-$ uv run floodwatch --demo
-Millbrook Weir (synthetic) — Mill Brook
-  readings : 96 (1 skipped)  2026-12-17 12:15 → 2026-12-18 12:00 UTC
-  latest   : 0.884 m   (min 0.545, max 1.217)
-  typical  : 0.350–0.950 m   time above typical high: 44%
-  trend    : falling (-0.073 m/h over last 3 h)
+$ uv run floatcheck --demo
+Treasury Notes: average interest rate (synthetic demo)
+  history  : 24 months (1 skipped)  2024-12 → 2026-11
+  latest   : 3.47%   trend: rising (+0.15 pp/yr)
+
+Book, per 100 of net premium
+  combined ratio      : 102.0%  (loss 70.0% + expense 32.0%)
+  underwriting margin : -2.0%
+  investment on float : +5.2%   (float 1.5× premium at 3.47%)
+  operating margin    : +3.2%
+  break-even combined : 105.2%
 ```
 
-### Design: four small modules
+Read that again: this book loses 2 % on underwriting and still makes 3.2 % overall.
+
+### The business model in four lines
+
+Everything is a fraction of earned premium. With loss ratio $L$ (claims ÷ premium), expense ratio $E$, float ratio $f$ (average money held for policyholders ÷ a year's premium) and yield $y$:
+
+$$CR = L + E$$
+
+$$m = (1 - CR) + f \cdot y$$
+
+$$CR^{*} = 1 + f \cdot y$$
+
+$CR$ is the **combined ratio**: above 100 % means underwriting loses money. $m$ is the **operating margin**: underwriting plus investment income on the float. $CR^{*}$ is the **break-even combined ratio**, the $CR$ at which $m = 0$.
+
+A worked example. $L = 0.70$, $E = 0.32$, $f = 1.5$, $y = 0.04$:
+$CR = 1.02$, $m = (1 - 1.02) + 1.5 \times 0.04 = -0.02 + 0.06 = 0.04$, and $CR^{*} = 1.06$.
+The insurer can run a 106 % combined ratio before it loses money.
+
+Two things follow straight from the algebra:
+
+- **The line of business sets $f$.** Motor claims are mostly paid within months (small $f$). Liability claims can take years to settle (large $f$). The same yield is worth far more to a liability writer, and the notebook prints the whole break-even table.
+- **Interest rates matter as much as claims.** $\partial m / \partial y = f$: each percentage point of yield moves the margin by $f$ points. When rates were near zero, the float earned almost nothing, and underwriting had to pay its own way.
+
+What the model leaves out on purpose: tax, capital gains and losses, the return on the insurer's own capital, and the timing of cash flows within the year. Real accounts include them, and Exercise 3 asks what changes.
+
+### Reinsurance: a quota share
+
+In a **quota share**, the insurer cedes a fixed share $q$ of every policy to a reinsurer: $q$ of the premium and $q$ of the losses. The reinsurer pays back a **ceding commission** $c$ on the premium it receives, to cover the insurer's acquisition costs. Per unit of *net* premium, the loss ratio stays at $L$ and
+
+$$E_{net} = \frac{E - q\,c}{1 - q}$$
+
+If the commission is bigger than the insurer's own expense ratio ($c > E$), ceding *lowers* the net combined ratio. The insurer gives away part of the risk, frees up capital, and the business it keeps looks cheaper to run. `floatcheck --quota-share 0.3 --ceding-commission 0.35` shows it. (Simplification: we let the float shrink in proportion to premium, so $f$ is unchanged.)
+
+### The trend is a least-squares slope
+
+Is the yield going up or down? Write $t_i$ for the month of point $i$ in years and $y_i$ for the rate in percent. Fit the straight line $y = a + b\,t$ that minimises the squared errors. Its slope is
+
+$$b = \frac{\sum_i (t_i - \bar t)(y_i - \bar y)}{\sum_i (t_i - \bar t)^2}$$
+
+in percentage points per year. `floatcheck` calls the rate *rising* if $b > 0.05$, *falling* if $b < -0.05$, and *flat* in between.
+
+Why not just "last month minus first month"? That uses two points and throws away the rest, so one odd month at either end flips the answer. The slope uses every point. It's the same estimator you'll meet again as linear regression in chapters 5 and 6.
+
+A worked example: $(t, y) = (0, 3.0), (0.25, 3.1), (0.5, 3.1), (0.75, 3.4)$.
+Then $\bar t = 0.375$ and $\bar y = 3.15$.
+The numerator is $(-0.375)(-0.15) + (-0.125)(-0.05) + (0.125)(-0.05) + (0.375)(0.25) = 0.15$.
+The denominator is $0.140625 + 0.015625 + 0.015625 + 0.140625 = 0.3125$.
+So $b = 0.48$ pp per year: rising.
+
+### Design: five small modules
 
 | Module | Job | Touches the network? |
 | --- | --- | --- |
-| `models.py` | Turn raw JSON into `Station` and `Reading` objects; count rows it refuses | No |
-| `summary.py` | Range, share of time above normal, the trend | No |
+| `models.py` | Turn the API's all-string JSON into `RatePoint` objects; count rows it refuses | No |
+| `economics.py` | Combined ratio, operating margin, break-even, quota share | No |
+| `trend.py` | The least-squares slope | No |
 | `client.py` | HTTP with timeout, retries and backoff; clear errors | Yes, through an injectable transport |
 | `cli.py` | Arguments in, report and exit code out | Via the client |
 
 Only one module knows the network exists. Everything else is a pure function of its inputs, so it is easy to test.
 
-### The trend is a least-squares slope
+### Strict at the boundary: every value is a string
 
-Take the readings from the last few hours. Write $t_i$ for the time of reading $i$ in hours and $y_i$ for the level in metres. Fit the straight line $y = a + b\,t$ that minimises the squared errors. Its slope is
-
-$$b = \frac{\sum_i (t_i - \bar t)(y_i - \bar y)}{\sum_i (t_i - \bar t)^2}$$
-
-in metres per hour. `floodwatch` calls the river *rising* if $b > 0.01$ m/h, *falling* if $b < -0.01$ m/h, and *steady* in between.
-
-Why not just "last reading minus first reading"? Because that uses two points and throws away the rest. One noisy reading at either end flips the answer. The slope uses every point, and it is the same estimator you will meet again as linear regression in chapters 5 and 6.
-
-A worked example with three readings: $(t, y) = (0, 1.0), (1, 1.2), (2, 1.6)$.
-Then $\bar t = 1$ and $\bar y = 3.8/3 \approx 1.267$.
-The numerator is $(-1)(-0.267) + 0 + (1)(0.333) = 0.6$, the denominator is $1 + 0 + 1 = 2$, so $b = 0.3$ m/h: rising.
+The Fiscal Data API returns **every value as a string**, including numbers and missing values (`"null"`). So `parse_rates` converts each field once, refuses anything that isn't a real date or a plausible rate, and **counts** what it refused. Downstream code never sees a string where it expects a number. And a percentage stays a percentage until `cli.py` divides it by 100, in exactly one place.
 
 ### Retries with exponential backoff
 
@@ -218,34 +268,34 @@ When a request fails with a temporary error, the client waits and tries again. T
 
 $$w_k = 0.5 \cdot 2^k \text{ seconds}, \quad k = 0, 1, 2$$
 
-That is 0.5 s, 1 s and 2 s, so with the default of 3 retries a request gets 4 tries in total. A 404 is never retried: the station id is wrong, and asking again will not fix it.
+That is 0.5 s, 1 s and 2 s, so with the default of 3 retries a request gets 4 tries in total. A 400 or 404 is never retried: the request is wrong, and asking again will not fix it.
 
 ### Testing without the network
 
-`httpx` lets you swap the real network for a `MockTransport`: a plain function that receives a request and returns a response. The tests use it to simulate a server that fails twice and then succeeds, a server that is always down, and a station that doesn't exist. They also swap `time.sleep` for `list.append`, so a test can *check* the backoff schedule without waiting for it:
+`httpx` lets you swap the real network for a `MockTransport`: a plain function that receives a request and returns a response. The tests use it to simulate a server that fails twice and then succeeds, a server that is always down, and a request the API rejects. They also swap `time.sleep` for `list.append`, so a test can *check* the backoff schedule without waiting for it:
 
 ```python
 waits = []
-client = FloodClient(transport=httpx.MockTransport(flaky), sleep=waits.append)
-client.station("OK1")
+client = FiscalDataClient(transport=httpx.MockTransport(flaky), sleep=waits.append)
+client.get_json("/anything")
 assert waits == [0.5, 1.0]
 ```
 
-The same trick powers `--demo`: `floodwatch.demo` is a fake API with the real URL paths and JSON shape, serving an invented station whose river peaked six hours ago.
+The same trick powers `--demo`: `floatcheck.demo` answers like the real endpoint (same path, same `filter=field:op:value` syntax, same all-string JSON) with invented rates.
 
 ### How it plugs into the course repo
 
-`pyproject.toml` now builds the chapter package next to the shared helpers and installs a `floodwatch` command:
+`pyproject.toml` now builds the chapter package next to the shared helpers and installs a `floatcheck` command:
 
 ```toml
 [project.scripts]
-floodwatch = "floodwatch.cli:main"
+floatcheck = "floatcheck.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ds26", "chapters/01-python-git-tooling/src/floodwatch"]
+packages = ["src/ds26", "chapters/01-python-git-tooling/src/floatcheck"]
 ```
 
-That is why `uv run floodwatch` works from anywhere in the repo, and why the tests can simply `import floodwatch`.
+That's why `uv run floatcheck` works from anywhere in the repo, and why the tests can simply `import floatcheck`.
 
 ---
 
@@ -253,21 +303,7 @@ That is why `uv run floodwatch` works from anywhere in the repo, and why the tes
 
 Try each one before you open the solution.
 
-**Exercise 1. Order-preserving de-duplication.**
-You have `ids = ["E1", "B7", "E1", "C3", "B7"]` and need the unique ids **in first-seen order**. Why is `list(set(ids))` wrong, and what is the one-line fix?
-
-<details><summary>Solution</summary>
-
-A `set` does not keep insertion order, so `list(set(ids))` may come back as `["C3", "E1", "B7"]` or any other order, and the order can change between runs. A `dict` does keep insertion order, and its keys are unique:
-
-```python
-list(dict.fromkeys(ids))  # ['E1', 'B7', 'C3']
-```
-
-It is O(n), like the set version, and it says what it means.
-</details>
-
-**Exercise 2. Spot the bug.**
+**Exercise 1. Spot the bug.**
 
 ```python
 def add_reading(value, history=[]):
@@ -293,34 +329,66 @@ def add_reading(value, history=None):
 ```
 </details>
 
-**Exercise 3. The slope by hand.**
-Readings over 3 hours: $(t, y) = (0, 2.0), (1, 1.9), (2, 1.9), (3, 1.6)$ (hours, metres). Compute $b$ with the formula from section 3. What does `floodwatch` call this trend?
+**Exercise 2. Break-even by hand, then a rate cut.**
+A liability book has loss ratio 72 %, expense ratio 31 % and float ratio 2.0. The float earns 3.5 %. Compute $CR$, the operating margin $m$ and the break-even $CR^{*}$. Then the yield falls to 1 %: what is $m$ now, and what loss ratio would the insurer need to break even?
 
 <details><summary>Solution</summary>
 
-$\bar t = 1.5$ and $\bar y = 7.4/4 = 1.85$.
+$CR = 0.72 + 0.31 = 1.03$: an underwriting loss of 3 %.
+$m = (1 - 1.03) + 2.0 \times 0.035 = -0.03 + 0.07 = +0.04$, and $CR^{*} = 1 + 0.07 = 1.07$.
+
+At $y = 0.01$: $m = -0.03 + 2.0 \times 0.01 = -0.01$. The same book now **loses** 1 %. $CR^{*} = 1.02$, so with expenses fixed at 31 % the loss ratio must fall to $1.02 - 0.31 = 0.71$, one point lower.
+
+The general lesson: $\partial m / \partial y = f$. A 2.5-point rate cut costs this book $2.0 \times 2.5 = 5$ points of margin. Check it: `evaluate(Book(0.72, 0.31, 2.0), 0.01).operating_margin` returns −0.01.
+</details>
+
+**Exercise 3. What the model leaves out.**
+Name two things the formula $m = (1 - CR) + f \cdot y$ ignores, and say for each whether including it would raise or lower the break-even combined ratio.
+
+<details><summary>Solution</summary>
+
+1. **Return on the insurer's own capital.** Insurers also invest shareholders' equity, not just the float. That income lowers the margin underwriting must earn, so it raises $CR^{*}$. (Shareholders still expect a return *on* that capital, which pushes the other way once you measure profit against a target.)
+2. **Tax.** Underwriting profit and investment income are both taxed. Tax scales profit and loss but doesn't move the break-even point itself, because zero profit is still zero after tax. It does shrink the reward for running a $CR$ well below $CR^{*}$.
+3. **Capital gains and losses.** When rates rise, the bonds the insurer already holds fall in value. A rate rise raises future $y$ but can create a mark-to-market loss today. That's why our "book yield" stand-in (the average rate on all outstanding Treasury debt) moves slowly.
+4. **Investment risk.** Chasing yield in riskier assets raises $y$ on paper and adds the chance of losses exactly when claims spike.
+
+Any two, argued clearly, is a full answer.
+</details>
+
+**Exercise 4. The slope by hand.**
+Four monthly rates, with $t$ in years: $(t, y) = (0, 4.2), (0.25, 4.0), (0.5, 4.1), (0.75, 3.7)$. Compute $b$ with the formula from section 3. What does `floatcheck` call this trend?
+
+<details><summary>Solution</summary>
+
+$\bar t = 0.375$ and $\bar y = 16.0/4 = 4.0$.
 
 | $t - \bar t$ | $y - \bar y$ | product | $(t-\bar t)^2$ |
 | --- | --- | --- | --- |
-| −1.5 | 0.15 | −0.225 | 2.25 |
-| −0.5 | 0.05 | −0.025 | 0.25 |
-| 0.5 | 0.05 | 0.025 | 0.25 |
-| 1.5 | −0.25 | −0.375 | 2.25 |
+| −0.375 | 0.2 | −0.075 | 0.140625 |
+| −0.125 | 0.0 | 0 | 0.015625 |
+| 0.125 | 0.1 | 0.0125 | 0.015625 |
+| 0.375 | −0.3 | −0.1125 | 0.140625 |
 
-Numerator $= -0.6$, denominator $= 5$, so $b = -0.12$ m/h. That is below −0.01, so the trend is **falling**. Check it: `least_squares_slope([0, 1, 2, 3], [2.0, 1.9, 1.9, 1.6])` returns −0.12.
+Numerator $= -0.175$, denominator $= 0.3125$, so $b = -0.56$ pp per year. That is below −0.05, so the trend is **falling**. Check it: `least_squares_slope([0, 0.25, 0.5, 0.75], [4.2, 4.0, 4.1, 3.7])` returns −0.56.
 </details>
 
-**Exercise 4. How long can one request take?**
-The client uses a 10 s timeout, `max_retries=3` and $w_k = 0.5 \cdot 2^k$. What is the worst-case time before `floodwatch` gives up? If a thousand copies of a script all start retrying at the same moment, what goes wrong, and what is the usual fix?
+**Exercise 5. A quota share.**
+Gross book: loss ratio 65 %, expense ratio 30 %, float ratio 1.2. The insurer cedes 40 % to a reinsurer at a 35 % ceding commission. What are the net expense ratio and net combined ratio? Why might an insurer cede business that was already profitable?
 
 <details><summary>Solution</summary>
 
-Four tries can each time out after 10 s: 40 s. The three waits between them add 0.5 + 1 + 2 = 3.5 s. Worst case: **43.5 s**.
+$E_{net} = (0.30 - 0.4 \times 0.35) / (1 - 0.4) = (0.30 - 0.14) / 0.6 = 0.2667$.
+Net $CR = 0.65 + 0.2667 = 0.9167$, down from 0.95 gross, because the commission (35 %) is bigger than the insurer's own expense ratio (30 %).
 
-If many clients fail together, they all retry at 0.5 s, then all at 1.5 s, and so on, in synchronised waves that hit the server at the same moments. The usual fix is **jitter**: wait a random time, for example uniform between 0 and $w_k$, so the retries spread out. It would be a two-line change in `get_json` (and a test with a seeded random number generator).
+Why cede profitable business:
+- **Capital relief.** Less retained risk needs less regulatory capital, so the insurer can write more business, or the same business with less equity.
+- **Volatility.** A bad year is shared.
+- **The commission.** As here, it can more than pay the insurer's acquisition costs.
+
+The price is giving away 40 % of the expected profit. Check it: `quota_share(Book(0.65, 0.30, 1.2), 0.4, 0.35).combined_ratio` returns 0.9167.
 </details>
 
-**Exercise 5. "I committed the data file."**
+**Exercise 6. "I committed the data file."**
 On your branch you committed `readings_full.csv` (180 MB) in your last commit. You have **not** pushed. Get it out of the commit, keep the file on disk, and make sure it can't happen again.
 
 <details><summary>Solution</summary>
@@ -336,7 +404,7 @@ git commit -m "..."                     # recommit without it
 Had you already pushed, the file would be in the remote history. Removing it then means rewriting history (for example with `git filter-repo`) and force-pushing, which you should never do on a shared branch without telling your team. If the file held a secret, rotate the secret: once pushed, assume it has been seen. A pre-commit hook such as `check-added-large-files` stops this happening at all.
 </details>
 
-**Exercise 6. `pyproject.toml` versus `uv.lock`.**
+**Exercise 7. `pyproject.toml` versus `uv.lock`.**
 You run `uv add "httpx>=0.28"`. Which files change, and how? A teammate edits `pyproject.toml` by hand and forgets to lock. What happens in this repo's CI?
 
 <details><summary>Solution</summary>
@@ -346,8 +414,8 @@ You run `uv add "httpx>=0.28"`. Which files change, and how? A teammate edits `p
 If the teammate changes `pyproject.toml` without re-locking, CI's `uv sync --locked` fails because the lock no longer matches the project. The new pre-commit hook `uv lock --check` catches the same mistake earlier, on their own machine, before the commit even exists.
 </details>
 
-**Exercise 7. Review the agent's patch.**
-A coding agent proposes this change to `FloodClient.get_json` "to make the CLI more robust":
+**Exercise 8. Review the agent's patch.**
+A coding agent proposes this change to `FiscalDataClient.get_json` "to make the CLI more robust":
 
 ```python
 def get_json(self, path, params=None):
@@ -361,53 +429,27 @@ Write three review comments.
 
 <details><summary>Solution</summary>
 
-1. **It swallows every error.** A 404 (wrong station), a 503 (server down) and a bug in our own code all become `{}`. The caller then fails later with a confusing `ValueError: station payload has no 'items' object`, far from the real cause.
-2. **It removed the retries and status checks.** A 503 page or a 404 error body may still be valid JSON, so `.json()` can succeed and we would parse an error page as data. Temporary failures are no longer retried.
-3. **The tests should have caught it.** `test_client_does_not_retry_a_404`, `test_client_retries_temporary_errors_then_succeeds` and `test_client_gives_up_after_max_retries` all fail with this patch. If the agent's pull request shows them passing, check whether it edited the tests too.
+1. **It swallows every error.** A 400 (bad filter), a 503 (server down) and a bug in our own code all become `{}`. The caller then fails later with a confusing `ValueError: Fiscal Data payload has no 'data' list`, far from the real cause.
+2. **It removed the retries and status checks.** An error response may still be valid JSON, so `.json()` can succeed and we would parse an error message as data. Temporary failures are no longer retried.
+3. **The tests should have caught it.** `test_client_does_not_retry_a_400`, `test_client_retries_temporary_errors_then_succeeds` and `test_client_gives_up_after_max_retries` all fail with this patch. If the agent's pull request shows them passing, check whether it edited the tests too.
 
-The good instinct behind it, "the CLI shouldn't crash with a traceback", is already handled in the right place. `cli.main` catches `FloodAPIError`, prints one clear line and exits with code 1.
-</details>
-
-**Exercise 8. A flag for scripts.**
-Add `--fail-above` to the CLI: if the latest level is above the station's typical high, exit with code 3 (after printing the report). Write the test first.
-
-<details><summary>Solution</summary>
-
-Test first, in `tests/test_floodwatch.py`:
-
-```python
-def test_cli_fail_above(capsys):
-    # the demo river is at 0.884 m, under its typical high of 0.95 m
-    assert main(["--demo", "--fail-above"]) == 0
-```
-
-Then in `cli.py`:
-
-```python
-p.add_argument(
-    "--fail-above",
-    action="store_true",
-    help="exit with code 3 if the latest level is above the typical high",
-)
-...
-if args.fail_above and summary.typical_high is not None and summary.latest > summary.typical_high:
-    return 3
-return 0
-```
-
-To test the exit-3 branch you need a station that is currently high. Add a second demo station, or build a `Station` and readings by hand and test the comparison as its own small function. Splitting out a pure `is_above_typical(summary)` function makes the second option trivial, and that is the lesson: code that is easy to test is usually code that is split well.
+The good instinct behind it, "the CLI shouldn't crash with a traceback", is already handled in the right place. `cli.main` catches `FiscalDataError`, prints one clear line and exits with code 1.
 </details>
 
 ---
 
 ## Data and licences
 
-- **Demo data:** fully synthetic, generated in `src/floodwatch/demo.py`. The station "Millbrook Weir" does not exist.
-- **Live data:** the Environment Agency real-time flood-monitoring API, under the [Open Government Licence v3.0](http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Required attribution, printed by the CLI in live mode: *"this uses Environment Agency flood and river level data from the real-time data API (Beta)"*. The service has no guaranteed service level and must not be used for safety-critical decisions.
+- **Demo data:** fully synthetic, generated in `src/floatcheck/demo.py`. The rates are invented and are not Treasury figures.
+- **Live data:** U.S. Department of the Treasury, Bureau of the Fiscal Service, *Average Interest Rates on U.S. Treasury Securities*, via the Fiscal Data API (published monthly). It's listed on data.gov with public access. Works of the US federal government are generally not subject to copyright in the US. The CLI prints the source line in live mode.
+- **What the rate is, and isn't:** the average rate on *all outstanding* Treasury debt of that type, not today's market yield. That makes it a fair stand-in for an insurer's *book yield*, the rate on a bond portfolio bought over many years. It isn't investment advice, and it isn't a pricing tool for a real insurer.
 
-## Sources (checked 19 December 2026)
+## Sources (checked 19–20 December 2026)
 
-- Environment Agency, [Real-time flood-monitoring API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference): endpoints, response shape, licence and attribution
+- U.S. Treasury Fiscal Data, [Average Interest Rates on U.S. Treasury Securities](https://fiscaldata.treasury.gov/datasets/average-interest-rates-treasury-securities/average-interest-rates-on-u-s-treasury-securities) (fields, "all data is returned as a string", monthly updates)
+- data.gov, [catalog entry for the same dataset](https://catalog.data.gov/dataset/average-interest-rates-on-u-s-treasury-securities) (publisher, public access, API resource)
+- Fiscal Data API notes on [query parameters](https://cdn.jsdelivr.net/npm/@saibolla/ada@0.1.3/skills/usfiscaldata/references/parameters.md) and [response format](https://cdn.jsdelivr.net/npm/@saibolla/ada@0.1.3/skills/usfiscaldata/references/response-format.md) (third-party summary of the official docs)
+- Insurance Journal, [Viewpoint: May the Combined Ratio R.I.P. (for Measuring Profit)](https://www.insurancejournal.com/magazines/mag-features/2025/06/02/825563.htm) (2025): combined ratio above 100 alongside record profits, thanks to investment income
 - [uv on PyPI](https://pypi.org/project/uv/) (0.14.0, 17 Dec 2026) and [uv documentation](https://docs.astral.sh/uv/)
 - [ruff on PyPI](https://pypi.org/project/ruff/) (0.17.8, 17 Dec 2026) and [ruff documentation](https://docs.astral.sh/ruff/)
 - [prek on PyPI](https://pypi.org/project/prek/) (0.6.1): "a drop-in alternative to pre-commit"; [pre-commit on PyPI](https://pypi.org/project/pre-commit/) (4.7.0)

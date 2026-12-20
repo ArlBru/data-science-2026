@@ -139,10 +139,10 @@ Review the key's usage logs for activity you don't recognise.
 The difference uses two points and ignores the rest, so a single noisy reading at either end
 can flip the sign. It also depends on the order of the data you were handed. The least-squares
 slope $b = \sum_i (t_i - \bar t)(y_i - \bar y) / \sum_i (t_i - \bar t)^2$ uses every point and
-gives a rate in units per hour.
+gives a rate per unit of time (percentage points per year in `floatcheck`).
 
 *Where it breaks:* it assumes the trend is roughly linear over the window. A peak inside the
-window (up then down) gives a slope near zero, which reads as "steady". Outliers still pull it.
+window (up then down) gives a slope near zero, which reads as "flat". Outliers still pull it.
 
 *How you'd know:* plot the residuals or compare slopes over two window lengths. If they disagree
 a lot, the window contains a turning point, and a shorter window or a robust fit (for example
@@ -159,5 +159,25 @@ checks everywhere, and bad data fails close to where it entered.
 *Where it breaks:* too strict, and one unexpected optional field stops the pipeline. Too lax,
 and bad values flow into results silently.
 
-*How you'd know:* expose the reject count (the `skipped` number in `floodwatch`) and alert when
+*How you'd know:* expose the reject count (the `skipped` number in `floatcheck`) and alert when
 it moves away from its usual level.
+
+---
+
+**12. A combined ratio above 100 %: is that insurer in trouble?**
+
+Not necessarily. The combined ratio $CR = L + E$ measures underwriting only. An insurer also
+earns investment income on its float, the money it holds between collecting premium and paying
+claims. The operating margin is $m = (1 - CR) + f \cdot y$, so it breaks even at
+$CR^{*} = 1 + f \cdot y$. With a float of 1.5× premium earning 4 %, a 104 % combined ratio is
+still profitable.
+
+*Where it breaks:* that cushion depends on interest rates and on the line of business. A
+short-tail motor book has a small float. When yields fall, $CR^{*}$ falls with them: each point of
+yield is worth $f$ points of margin. It also ignores reserve risk. If claims reserves turn out too
+low, the "true" loss ratio was worse than reported, and so was the float's real cost.
+
+*How you'd know:* track the combined ratio *and* the break-even together, by line of business,
+over time. Watch the gap $CR^{*} - CR$ shrink as rates fall. Check reserve development each year:
+prior-year reserves strengthening again and again means today's loss ratios are understated.
+
