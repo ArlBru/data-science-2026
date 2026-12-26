@@ -8,13 +8,20 @@ from pathlib import Path
 import duckdb
 import polars as pl
 
-from claimsledger.schema import TABLES, create_schema
+from fundledger.schema import TABLES, create_schema
 
 COLUMNS: dict[str, list[str]] = {
-    "lines": ["line_code", "line_name", "tail"],
-    "policies": ["policy_id", "line_code", "region", "start_date", "end_date", "premium"],
-    "claims": ["claim_id", "policy_id", "loss_date", "report_date", "status"],
-    "payments": ["payment_id", "claim_id", "paid_date", "amount"],
+    "share_classes": [
+        "class_code",
+        "class_name",
+        "launch_month",
+        "initial_nav",
+        "mgmt_fee_rate",
+        "perf_fee_rate",
+    ],
+    "investors": ["investor_id", "investor_type", "domicile"],
+    "fund_returns": ["month", "gross_return"],
+    "flows": ["flow_id", "investor_id", "class_code", "deal_month", "amount", "full_redemption"],
 }
 
 Rows = pl.DataFrame | Sequence[tuple]
@@ -29,8 +36,9 @@ def _frame(table: str, rows: Rows) -> pl.DataFrame:
 def build_ledger(tables: Mapping[str, Rows]) -> duckdb.DuckDBPyConnection:
     """Create an in-memory ledger and insert the given rows, parents before children.
 
-    The constraints in the schema check every row on the way in: a payment for a claim that does
-    not exist, or a zero amount, raises a duckdb.ConstraintException here, not in a report later.
+    The constraints check every row on the way in: a flow for an investor who does not exist, a
+    subscription of zero or a full redemption that also names an amount raises a
+    duckdb.ConstraintException here, not in a report later.
     """
     con = duckdb.connect()
     create_schema(con)
@@ -46,7 +54,7 @@ def build_ledger(tables: Mapping[str, Rows]) -> duckdb.DuckDBPyConnection:
 
 
 def export_parquet(con: duckdb.DuckDBPyConnection, folder: str | Path) -> dict[str, Path]:
-    """Write each table to folder/<table>.parquet and return the paths."""
+    """Write each table (the facts, not the views) to folder/<table>.parquet."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     paths = {}
@@ -55,6 +63,17 @@ def export_parquet(con: duckdb.DuckDBPyConnection, folder: str | Path) -> dict[s
         con.execute(f"COPY {table} TO '{path.as_posix()}' (FORMAT parquet)")
         paths[table] = path
     return paths
+
+
+def ledger_from_parquet(paths: Mapping[str, str | Path]) -> duckdb.DuckDBPyConnection:
+    """A fresh ledger whose tables are loaded straight from Parquet files."""
+    con = duckdb.connect()
+    create_schema(con)
+    for table in TABLES:
+        cols = ", ".join(COLUMNS[table])
+        path = Path(paths[table]).as_posix()
+        con.execute(f"INSERT INTO {table} ({cols}) SELECT {cols} FROM read_parquet('{path}')")
+    return con
 
 
 def lock_down(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:

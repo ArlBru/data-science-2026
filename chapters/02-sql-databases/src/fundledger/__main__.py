@@ -1,10 +1,10 @@
-"""uv run python -m claimsledger [--live]: run the text-to-SQL check and print the report."""
+"""uv run python -m fundledger [--live]: run the text-to-SQL check and print the report."""
 
 from __future__ import annotations
 
 import argparse
 
-from claimsledger import (
+from fundledger import (
     QUESTIONS,
     SAMPLE_CANDIDATES,
     checking_databases,
@@ -14,7 +14,7 @@ from claimsledger import (
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="claimsledger", description=__doc__)
+    parser = argparse.ArgumentParser(prog="fundledger", description=__doc__)
     parser.add_argument(
         "--live", action="store_true", help="ask a live model (needs ANTHROPIC_API_KEY)"
     )
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     databases = checking_databases()
 
     if args.live:
-        from claimsledger.llm import LLMSqlWriter
+        from fundledger.llm import LLMSqlWriter
 
         writer = LLMSqlWriter()
         schema_text = describe_schema(databases["synthetic"])

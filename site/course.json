@@ -17,7 +17,7 @@
     {"n": 2, "slug": "sql-databases", "title": "SQL and database design", "status": "live",
      "holds": "Joins, window functions, schema design",
      "new": "DuckDB on Parquet; text-to-SQL with an LLM, then checking the query it wrote",
-     "project": "A synthetic insurance claims ledger in DuckDB: schema, window-function analytics, and LLM-written queries tested against hand-written ones",
+     "project": "A synthetic hedge fund's investor ledger in DuckDB: share classes and flows, a 2-and-20 fee engine with a high-water mark, window-function analytics, and LLM-written queries tested against hand-written ones",
      "content": "\"Window functions are a moving average for tables\"",
      "interview": "SQL rounds and text-to-SQL design questions"},
     {"n": 3, "slug": "data-toolkit", "title": "Data toolkit",

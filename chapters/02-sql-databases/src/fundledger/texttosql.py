@@ -64,7 +64,7 @@ def guard(sql: str) -> str:
     """Return the single statement in `sql` if it is a SELECT; raise UnsafeQuery otherwise.
 
     DuckDB's own parser decides what the statement is. A regex for "starts with SELECT" is not
-    enough: "SELECT 1; DROP TABLE payments" starts with SELECT.
+    enough: "SELECT 1; DROP TABLE flows" starts with SELECT.
     """
     try:
         statements = duckdb.extract_statements(sql)

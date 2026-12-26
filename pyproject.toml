@@ -34,7 +34,7 @@ build-backend = "hatchling.build"
 packages = [
     "src/ds26",
     "chapters/01-python-git-tooling/src/floatcheck",
-    "chapters/02-sql-databases/src/claimsledger",
+    "chapters/02-sql-databases/src/fundledger",
 ]
 
 [tool.ruff]
@@ -49,4 +49,4 @@ testpaths = ["tests", "chapters"]
 addopts = "-q"
 
 [tool.ruff.lint.isort]
-known-first-party = ["ds26", "floatcheck", "claimsledger"]
+known-first-party = ["ds26", "floatcheck", "fundledger"]

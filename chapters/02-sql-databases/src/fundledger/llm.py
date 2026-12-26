@@ -3,7 +3,7 @@
 Nothing in the tests or the saved notebook calls a real model. To try it yourself:
 
     export ANTHROPIC_API_KEY=...          # your own key
-    uv run python -m claimsledger --live
+    uv run python -m fundledger --live
 
 The client speaks the Anthropic Messages API over plain httpx (already a course dependency),
 and takes an injectable transport so the tests can fake the server, exactly as in chapter 1.
@@ -15,17 +15,17 @@ import os
 
 import httpx
 
-from claimsledger.texttosql import extract_sql
+from fundledger.texttosql import extract_sql
 
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = os.environ.get("DS26_LLM_MODEL", "claude-sonnet-5-6")
 
-SYSTEM_PROMPT = """You write DuckDB SQL for an insurance claims ledger.
+SYSTEM_PROMPT = """You write DuckDB SQL for a hedge fund investor ledger.
 Rules:
 - Answer with exactly one SELECT statement in a ```sql fenced block, nothing else.
 - Use only the tables and columns in the schema. Read the column comments: they say which
-  date is which and what the sign of an amount means.
-- If the question is ambiguous, pick the reading a claims analyst would mean and add a
+  month is which, what the sign of an amount means and which values are per share.
+- If the question is ambiguous, pick the reading a fund analyst would mean and add a
   one-line SQL comment saying which reading you chose."""
 
 
