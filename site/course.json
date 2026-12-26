@@ -14,7 +14,7 @@
      "project": "The course's own uv template repo, plus a small CLI that pulls a public open-data API",
      "content": "\"A 2026 setup in one screen\" carousel",
      "interview": "Code-quality and debugging questions"},
-    {"n": 2, "slug": "sql-databases", "title": "SQL and database design",
+    {"n": 2, "slug": "sql-databases", "title": "SQL and database design", "status": "live",
      "holds": "Joins, window functions, schema design",
      "new": "DuckDB on Parquet; text-to-SQL with an LLM, then checking the query it wrote",
      "project": "A synthetic insurance claims ledger in DuckDB: schema, window-function analytics, and LLM-written queries tested against hand-written ones",
