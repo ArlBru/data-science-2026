@@ -11,6 +11,8 @@ dependencies = [
     "duckdb>=2.0",
     "pyarrow>=18",
     "httpx>=0.28",
+    "pydantic>=2.14",
+    "matplotlib>=3.11",
 ]
 
 [project.scripts]
@@ -35,6 +37,7 @@ packages = [
     "src/ds26",
     "chapters/01-python-git-tooling/src/floatcheck",
     "chapters/02-sql-databases/src/fundledger",
+    "chapters/03-data-toolkit/src/crashcourse",
 ]
 
 [tool.ruff]
@@ -49,4 +52,4 @@ testpaths = ["tests", "chapters"]
 addopts = "-q"
 
 [tool.ruff.lint.isort]
-known-first-party = ["ds26", "floatcheck", "fundledger"]
+known-first-party = ["ds26", "floatcheck", "fundledger", "crashcourse"]

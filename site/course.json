@@ -20,7 +20,7 @@
      "project": "A synthetic hedge fund's investor ledger in DuckDB: share classes and flows, a 2-and-20 fee engine with a high-water mark, window-function analytics, and LLM-written queries tested against hand-written ones",
      "content": "\"Window functions are a moving average for tables\"",
      "interview": "SQL rounds and text-to-SQL design questions"},
-    {"n": 3, "slug": "data-toolkit", "title": "Data toolkit",
+    {"n": 3, "slug": "data-toolkit", "title": "Data toolkit", "status": "live",
      "holds": "NumPy broadcasting, tidy data, EDA, plotting",
      "new": "pandas 3.0 (Copy-on-Write, a dedicated str dtype); Polars lazy queries; LLMs pulling structure out of messy pages",
      "project": "One open UK dataset cleaned in pandas 3, Polars and DuckDB side by side, timed; LLM extraction from messy pages with a schema check",
